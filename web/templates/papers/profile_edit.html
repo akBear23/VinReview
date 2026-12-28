@@ -1,0 +1,11 @@
+{% extends "papers/base.html" %}
+{% block title %}Edit Profile{% endblock %}
+{% block banner %}<div class="banner"><div class="container">Currently showing your profile in Edit mode. Switch to View mode: <a class="btn" href="{% url 'profile' %}">View Profile</a></div></div>{% endblock %}
+{% block content %}
+<h1>Edit Profile</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form }}
+  <div class="input-row"><button type="submit" class="btn">Save profile</button><a class="btn btn-outline" href="{% url 'profile' %}">Cancel</a></div>
+</form>
+{% endblock %}

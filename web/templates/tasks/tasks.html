@@ -1,0 +1,26 @@
+{% extends "tasks/base.html" %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<h1>Tasks</h1>
+{% for group in groups %}
+<details class="task-group" open>
+  <summary>
+    <h2>{{ group.name }}</h2>
+    <span class="task-count">{{ group.pending }} pending task{{ group.pending|pluralize }} and {{ group.completed }} completed task{{ group.completed|pluralize }}</span>
+  </summary>
+  <ul class="plain-list">
+    {% for task in group.tasks %}
+    <li class="card card-task">
+      <h3><a href="{{ task.url }}">{{ task.label }}</a>
+        {% if task.done_at %}<span class="tag">{% icon "check" %} Completed: {{ task.done_at|day }}</span>
+        {% else %}<span class="tag tag-due">{% if task.late %}Overdue, was due{% else %}Due{% endif %}: {{ task.due|day }}</span>{% endif %}
+      </h3>
+      <a class="task-paper" href="{% url 'forum' task.paper.id %}">{% icon "arrow-right" %} {{ task.paper.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% empty %}
+<p class="muted">You have no tasks. They appear here when you register a paper or someone asks you to review one.</p>
+{% endfor %}
+{% endblock %}

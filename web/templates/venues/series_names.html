@@ -1,0 +1,4 @@
+<ul class="series-names">
+  {% for name in series_names %}{% with first=name|slice:":1" %}<li><a href="{% url 'venue_series' name %}">{% ifchanged first|lower %}<b>{{ first }}</b>{% else %}{{ first }}{% endifchanged %}{{ name|slice:"1:" }}</a></li>{% endwith %}
+  {% empty %}<li class="muted">No venues found.</li>{% endfor %}
+</ul>

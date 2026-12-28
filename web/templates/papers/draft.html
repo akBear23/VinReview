@@ -1,0 +1,99 @@
+{% extends "papers/base.html" %}
+{% load static %}
+{% block title %}{{ view.title }}{% endblock %}
+{% block css %}<link rel="stylesheet" href="{% static 'vendor/pdfjs/pdf_viewer.css' %}">{{ block.super }}{% endblock %}
+{% block js %}<script type="module" src="{% static 'js/viewer.js' %}"></script>{% endblock %}
+{% block strip %}{% url 'forum' view.id as forum_url %}{% include "partials/back.html" with url=forum_url label="paper" %}{% endblock %}
+{% block content %}
+<div class="review-page{% if view.role == 'viewer' %} is-reading{% endif %}" data-file="{% url 'draft_file' draft.id %}" data-forum="{% url 'forum' view.id %}"
+  {% if writing %}data-highlights="{% url 'highlight_add' draft.id %}" data-delete="{% url 'highlight_delete' 0 %}" data-preview="{% url 'preview' %}"{% endif %}>
+  <h1>{{ view.title }}</h1>
+  <p class="meta">
+    <span>{% icon "copies" %} draft v{{ draft.number }}, {{ draft.uploaded_at|day }}</span>
+    {% if writing and view.my_review_due %}<span class="tag{% if late %} tag-due{% endif %}">Review {% if late %}was {% endif %}due {{ view.my_review_due|day }}</span>{% endif %}
+    {% for other in view.drafts %}{% if other.id != draft.id %}<a href="{% url 'draft' other.id %}">Open v{{ other.number }}</a>{% endif %}{% endfor %}
+  </p>
+  {% with latest=view.drafts|last %}{% if latest.id != draft.id %}<p class="alert alert-warning">You are reading an older version. {% if writing %}Your review will be about <a href="{% url 'draft' latest.id %}">draft v{{ latest.number }}</a>.{% else %}The latest is <a href="{% url 'draft' latest.id %}">draft v{{ latest.number }}</a>.{% endif %}</p>{% endif %}{% endwith %}
+
+  <div class="review-columns">
+    <section class="pdf" aria-label="Draft">
+      <div class="pdf-toolbar">
+        <label>Page <input type="number" data-page-number min="1" value="1" disabled></label> <span>of <span data-page-count>…</span></span>
+        <button type="button" class="btn btn-outline" data-zoom="out" aria-label="Zoom out">−</button>
+        <select data-scale aria-label="Zoom">
+          <option value="page-width" selected>Fit width</option><option value="page-fit">Fit page</option>
+          <option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option>
+          <option value="custom" hidden>Other</option>
+        </select>
+        <button type="button" class="btn btn-outline" data-zoom="in" aria-label="Zoom in">+</button>
+        {% if writing %}<button type="button" class="btn btn-outline" data-page-note>Comment on this page</button>{% endif %}
+        <a class="pdf-download" href="{% url 'draft_file' draft.id %}" download>{% icon "download" %} Download</a>
+      </div>
+      <div class="pdf-frame">
+        <div class="pdf-scroll" tabindex="0"><div class="pdfViewer"></div></div>
+        <p class="pdf-status" role="status" data-status>Loading the draft…</p>
+        {% if writing %}
+        <form class="highlight-popup" data-popup hidden>
+          <label for="highlight_body" data-popup-title>Comment</label>
+          <textarea id="highlight_body" name="body" rows="3" maxlength="20000"></textarea>
+          <p class="field-error" role="alert" data-popup-error></p>
+          <div class="input-row"><button type="submit" class="btn">Save</button><button type="button" class="btn btn-outline" data-popup-cancel>Cancel</button></div>
+        </form>
+        {% endif %}
+      </div>
+      {% if writing %}<p class="help">Select text in the PDF to highlight it and comment. If the text cannot be selected, use “Comment on this page”.</p>{% endif %}
+    </section>
+
+    {% if view.role != "viewer" %}
+    <section class="review-side" aria-label="Review">
+      {% if writing %}
+      <div class="tabs" data-tabs role="tablist" aria-label="Review">
+        <button type="button" role="tab" data-tab="form" aria-controls="form" aria-selected="true">Form</button>
+        <button type="button" role="tab" data-tab="comments" aria-controls="comments" aria-selected="false">Comments (<span data-comment-count>{{ comments|length }}</span>)</button>
+      </div>
+      <div id="form" role="tabpanel" class="tab-panel">
+        <form method="post" action="{% url 'review' view.participant_id %}" data-review>
+          {% csrf_token %}
+          {{ form }}
+          <fieldset class="field sign">
+            <legend>Sign as<span class="required" title="required">*</span></legend>
+            <label><input type="radio" name="signed" value="yes" required aria-describedby="sign_limits"> Show my name</label>
+            <label><input type="radio" name="signed" value="no" required aria-describedby="sign_limits"> Stay anonymous</label>
+            <div class="help" id="sign_limits">
+              <p>If you stay anonymous, the authors see an alias on your review, comments and replies. That has limits:</p>
+              <ul>
+                <li>The authors know whom they invited. With two reviewers, if the other one shows their name, the authors can tell which review is yours.</li>
+                <li>Their access log lists by name who opened the PDF.</li>
+                <li>They see which draft version you reviewed. If some reviewers were left out of a newer version, that can show who you are.</li>
+                <li>The lab lead is told by name who is late, and administrators can read the database.</li>
+              </ul>
+              <p>You can show your name later. You cannot hide it again.</p>
+            </div>
+          </fieldset>
+          <div class="alert alert-error" role="alert" data-review-errors hidden></div>
+          <div class="input-row">
+            <button type="submit" class="btn btn-outline" name="action" value="save" formnovalidate>Save draft</button>
+            <button type="submit" class="btn" name="action" value="submit">Submit review</button>
+            <span role="status" class="muted" data-saved></span>
+          </div>
+          <p class="help">The authors see nothing until you submit. You cannot edit a submitted review, but you can reply under it.</p>
+        </form>
+      </div>
+      {% else %}
+      <div class="tabs"><a href="#comments" aria-current="page">Comments (<span data-comment-count>{{ comments|length }}</span>)</a></div>
+      {% if mine %}<p>You submitted your review on {{ mine.submitted_at|day }}. <a href="{% url 'forum' view.id %}#review-{{ mine.id }}">Read it and the replies</a></p>{% endif %}
+      {% endif %}
+      <div id="comments" class="tab-panel"{% if writing %} role="tabpanel" hidden{% endif %}>
+        <ul class="plain-list" data-comments>
+          {% for comment in comments %}{% include "papers/comment.html" with highlight=comment.highlight by=comment.by %}{% endfor %}
+        </ul>
+        <p class="muted" data-no-comments{% if comments %} hidden{% endif %}>No comments on this version{% if writing %} yet. Select text in the PDF to add one{% endif %}.</p>
+        {% if comments_elsewhere %}<p class="muted">{{ comments_elsewhere }} more on other versions. <a href="{% url 'forum' view.id %}">See all</a></p>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+  {{ boxes|json_script:"boxes" }}
+  {% if writing %}<template data-comment-template>{% include "papers/comment.html" with highlight=None by="" %}</template>{% endif %}
+</div>
+{% endblock %}

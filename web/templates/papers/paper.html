@@ -1,0 +1,111 @@
+{% extends "papers/base.html" %}
+{# The paper's header and tabs. Children fill the `panel` block. #}
+{% block title %}{{ view.title }}{% endblock %}
+{% block strip %}{% include "partials/back.html" with url=back.url label=back.label %}{% endblock %}
+{% block content %}
+{% with latest=view.drafts|last route=request.resolver_match.url_name %}
+{% if view.closed_at %}<p class="alert">This paper was closed on {{ view.closed_at|day }}. Reminders have stopped and only the authors can still open it.</p>{% endif %}
+{% if view.can_manage and view.new_venue_deadline %}
+<div class="alert alert-warning">
+  <strong>{{ view.venue_name }} now has the deadline {{ view.new_venue_deadline|day }}.</strong>
+  Your schedule still ends on {{ view.dates.deadline|day }}.
+  <a href="{% url 'paper_deadline' view.id %}?deadline={{ view.new_venue_deadline|date:'Y-m-d' }}">Review the new dates</a>
+</div>
+{% elif view.can_manage and view.venue_deadline and view.dates.deadline > view.venue_deadline %}
+<div class="alert alert-warning">
+  <strong>Your schedule ends on {{ view.dates.deadline|day }}, but {{ view.venue_name }} closes on {{ view.venue_deadline|day }}.</strong>
+  <a href="{% url 'paper_deadline' view.id %}?deadline={{ view.venue_deadline|date:'Y-m-d' }}">Change the deadline</a>
+</div>
+{% endif %}
+{% if view.role == "invited" %}
+<div class="alert alert-warning">
+  <p><strong>You are invited to {% if view.invited_to_review %}review{% else %}read{% endif %} this paper.</strong> You can open the draft once you accept.{% if view.invited_to_review %} Reviews are due {{ view.dates.reviews_due|day }}.{% endif %}</p>
+  <form method="post" action="{% url 'respond' view.participant_id %}" class="input-row">
+    {% csrf_token %}
+    <button type="submit" class="btn" name="accept" value="yes">Accept</button>
+    <button type="button" class="btn btn-outline" popovertarget="decline">Decline</button>
+  </form>
+</div>
+{% endif %}
+
+<header class="paper-head">
+  <div class="paper-title">
+    <h1>{{ view.title }}</h1>
+    {% if latest %}<a class="paper-pdf" href="{% url 'draft' latest.id %}">{% icon "file" %}<span>PDF</span></a>{% endif %}
+  </div>
+  {% if view.authors %}<p class="paper-authors">{{ view.authors|join:", " }}</p>{% endif %}
+  <div class="paper-bar">
+    <div class="meta">
+      <span>{% icon "calendar" %} Submitted: {{ view.registered_at|day }}{% if view.drafts %}, Last Modified: {{ changed|day }}{% endif %}</span>
+      <span>{% icon "folder" %} {% if view.venue_id %}<a href="{% url 'venue' view.venue_id %}">{{ view.venue_name }}</a>{% else %}{{ view.venue_name }}{% endif %}</span>
+      <span>{% icon "eye" %} Authors and the people they invite</span>
+      {% if view.drafts %}
+      <details class="menu">
+        <summary>{% icon "copies" %} Revisions</summary>
+        <div class="menu-items menu-left">{% for draft in view.drafts reversed %}<a href="{% url 'draft' draft.id %}">Draft v{{ draft.number }}, {{ draft.uploaded_at|day }}</a>{% endfor %}</div>
+      </details>
+      {% endif %}
+    </div>
+    {% if view.can_manage %}
+    <details class="menu paper-edit">
+      <summary class="btn">Edit</summary>
+      <div class="menu-items">
+        <a href="{% url 'paper_people' view.id %}#upload">Upload a new draft</a>
+        <a href="{% url 'paper_deadline' view.id %}">Change deadline</a>
+        <a href="{% url 'paper_invite' view.id %}">Invite people</a>
+        <a href="{% url 'paper_people' view.id %}#authors">Edit authors</a>
+        <button type="button" popovertarget="close">Close paper</button>
+      </div>
+    </details>
+    {% elif view.role == "reviewer" or view.role == "viewer" %}
+    <div class="input-row">
+      {% if latest and view.role == "reviewer" and not mine.submitted_at %}<a class="btn" href="{% url 'draft' latest.id %}">Write your review</a>{% endif %}
+      <button type="button" class="btn btn-outline" popovertarget="withdraw">Withdraw</button>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<ol class="timeline" aria-label="Schedule">
+  {% for step in timeline %}<li class="is-{{ step.state }}"{% if step.state == "current" %} aria-current="step"{% endif %}><strong>{{ step.name }}</strong><span>{{ step.day|day }}</span>{% if step.state == "done" %}<span class="visually-hidden">done</span>{% endif %}</li>{% endfor %}
+</ol>
+{% if view.compressed %}<p class="help">This schedule is shorter than the lab's usual one because the deadline is close.</p>{% endif %}
+
+<dl class="facts">
+  {% if view.keywords %}<div><dt>Keywords</dt><dd>{{ view.keywords|join:", " }}</dd></div>{% endif %}
+  {% if view.abstract %}<div><dt>Abstract</dt><dd class="prose">{{ view.abstract|markdown }}</dd></div>{% endif %}
+  {% include "papers/answers.html" with answers=view.extra %}
+  <div><dt>Submission Number</dt><dd>{{ view.id }}</dd></div>
+</dl>
+
+<nav class="tabs" aria-label="Paper">
+  <a href="{% url 'forum' view.id %}"{% if route == "forum" %} aria-current="page"{% endif %}>{% if view.role == "lab_lead" %}Reviews{% else %}Discussion{% endif %}</a>
+  {% if sees_people %}<a href="{% url 'paper_people' view.id %}"{% if route == "paper_people" %} aria-current="page"{% endif %}>People</a>{% endif %}
+  {% if sees_log %}<a href="{% url 'paper_log' view.id %}"{% if route == "paper_log" %} aria-current="page"{% endif %}>Access log</a>{% endif %}
+</nav>
+<div class="tab-panel">{% block panel %}{% endblock %}</div>
+{% endwith %}
+
+{% if view.can_manage %}
+<form id="close" class="dialog" popover method="post" action="{% url 'paper_close' view.id %}">
+  {% csrf_token %}
+  <h3>Close this paper?</h3>
+  <p>Reminders stop, and reviewers and viewers can no longer open the paper or its drafts. They get an email about it. A closed paper cannot be opened again.</p>
+  <div class="input-row"><button type="submit" class="btn">Close paper</button><button type="button" class="btn btn-outline" popovertarget="close">Cancel</button></div>
+</form>
+{% elif view.role == "invited" %}
+<form id="decline" class="dialog" popover method="post" action="{% url 'respond' view.participant_id %}">
+  {% csrf_token %}
+  <h3>Decline this invitation?</h3>
+  <p>You can no longer see this paper, and the author is told. Only the author can invite you again.</p>
+  <div class="input-row"><button type="submit" class="btn" name="accept" value="no">Decline</button><button type="button" class="btn btn-outline" popovertarget="decline">Cancel</button></div>
+</form>
+{% elif view.role == "reviewer" or view.role == "viewer" %}
+<form id="withdraw" class="dialog" popover method="post" action="{% url 'respond' view.participant_id %}">
+  {% csrf_token %}
+  <h3>Withdraw from this paper?</h3>
+  <p>You lose access to the drafts at once, and the author is told.{% if mine.submitted_at %} The review you submitted stays with the authors.{% endif %}</p>
+  <div class="input-row"><button type="submit" class="btn" name="accept" value="no">Withdraw</button><button type="button" class="btn btn-outline" popovertarget="withdraw">Cancel</button></div>
+</form>
+{% endif %}
+{% endblock %}

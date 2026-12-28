@@ -1,0 +1,34 @@
+{# Needs form, extra, dates or has_labs, compressed, pdf_was_chosen, cancel_url. `deadline` is set only for an unlisted venue. #}
+<p class="alert alert-warning"><strong>This is not a conference submission.</strong> It asks colleagues at VinUni to review your draft. {{ venue|default:"Your venue" }} does not receive anything, so you still have to submit there yourself.</p>
+{% if not dates %}
+{% if has_labs %}<p>Choose your lab first, because it sets the review schedule. <a href="{% url 'profile_edit' %}?next={{ request.get_full_path|urlencode }}">Edit your profile</a>. You come back here after you save.</p>
+{% else %}<p>You cannot submit yet, because no lab is set up and a lab sets the review schedule. Ask {% if contact_email %}<a href="mailto:{{ contact_email }}">an administrator</a>{% else %}an administrator{% endif %} to add your lab, then choose it in your profile.</p>{% endif %}
+{% else %}
+{% if form.errors or extra.errors %}<div class="alert alert-error" role="alert">Your paper is not submitted yet. Fix what is marked below{% if pdf_was_chosen %} and choose the PDF again{% endif %}.{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% if deadline %}<input type="hidden" name="deadline" value="{{ deadline|date:'Y-m-d' }}">{% endif %}
+  <p class="required-note"><span class="required">*</span> denotes a required field</p>
+  {{ form.title.as_field_group }}
+  <div class="authors">
+    {% include "forms/people_picker.html" with name="coauthors" label="Authors" people=form.coauthors.value %}
+    <div class="help">You ({{ user }}) are already an author. Add everyone else.</div>
+    {% if form.coauthors.errors %}<div class="field-error" role="alert">{{ form.coauthors.errors }}</div>{% endif %}
+  </div>
+  {{ form.keywords.as_field_group }}
+  {{ form.abstract.as_field_group }}
+  {{ form.pdf.as_field_group }}
+  {% if extra.fields %}
+  <h3 class="section-title">Questions from {{ venue }} (all optional)</h3>
+  {{ extra }}
+  {% endif %}
+  <div class="readers">{% icon "eye" %} Visible only to: <span class="tag tag-reader">Authors</span> <span class="tag tag-reader">Reviewers you invite</span> <span class="tag tag-reader">Readers you invite</span>
+    <div class="help">Your lab lead sees the title, the dates and how many reviews are in, but not the paper or the reviews.</div>
+  </div>
+  <div class="schedule">
+    <strong>Schedule:</strong> draft {{ dates.draft_due|day }} · reviews {{ dates.reviews_due|day }} · submit {{ dates.deadline|day }}
+    {% if compressed %}<p class="alert alert-warning">Short schedule: less time is left than your lab asks for, so the steps are closer together.</p>{% endif %}
+  </div>
+  <div class="actions"><button type="submit" class="btn">Submit</button> <a class="btn btn-outline" href="{{ cancel_url }}">Cancel</a></div>
+</form>
+{% endif %}

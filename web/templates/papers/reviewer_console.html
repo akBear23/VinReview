@@ -1,0 +1,46 @@
+{% extends "papers/base.html" %}
+{% block title %}Reviewer Console{% endblock %}
+{% block strip %}{% url 'home' as home_url %}{% include "partials/back.html" with url=home_url label="Homepage" %}{% endblock %}
+{% block content %}
+<h1>{{ venue.full_name|default:"Other venues" }}</h1>
+<div class="tabs" data-tabs role="tablist" aria-label="Reviewer Console">
+  <button type="button" role="tab" data-tab="papers" aria-controls="papers" aria-selected="true">Papers You Review</button>
+  <button type="button" role="tab" data-tab="tasks" aria-controls="tasks" aria-selected="false">Reviewer Tasks</button>
+</div>
+<div id="papers" role="tabpanel" class="console">
+  <table class="table">
+    <thead><tr><th>#</th><th>Paper Summary</th><th>Your Review</th><th>Next Step</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      {% with paper=row.paper mine=row.mine latest=row.paper.drafts|last %}
+      <tr>
+        <td><strong>{{ paper.id }}</strong></td>
+        <td>
+          <h4><a href="{% url 'forum' paper.id %}">{{ paper.title }}</a></h4>
+          {% if latest %}<p><a href="{% url 'draft_file' latest.id %}">{% icon "download" %} Download PDF</a></p>{% endif %}
+          <p>{{ paper.authors|join:", " }}</p>
+          <details><summary>Show details</summary>
+            <dl class="facts">
+              <div><dt>Keywords</dt><dd>{{ paper.keywords|join:", " }}</dd></div>
+              <div><dt>Abstract</dt><dd class="prose">{{ paper.abstract|markdown }}</dd></div>
+            </dl>
+          </details>
+        </td>
+        <td>
+          {% if paper.role == "invited" %}<h4 class="count">Invitation not answered</h4>
+          {% elif mine.submitted_at %}<h4 class="count">Submitted {{ mine.submitted_at|day }}</h4>
+          <ul class="plain-list scores">{% for label, score in mine.scores.items %}<li>{{ label }}: {{ score }}</li>{% endfor %}</ul>
+          <a href="{% url 'forum' paper.id %}#review-{{ mine.id }}">Read your review and replies</a>
+          {% elif latest %}<h4 class="count">{% if mine %}Unfinished{% else %}Not started{% endif %}</h4>{% if paper.my_review_due %}<p>Due {{ paper.my_review_due|day }}</p>{% endif %}<a href="{% url 'draft' latest.id %}">Open the draft and review form</a>
+          {% else %}<h4 class="count">Waiting for the draft</h4><p>Expected by {{ paper.dates.draft_due|day }}</p>{% endif %}
+        </td>
+        <td>{% include "papers/next_step.html" with next=row.next %}</td>
+      </tr>
+      {% endwith %}
+      {% empty %}<tr><td colspan="4">You are not reviewing any paper here.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div id="tasks" role="tabpanel" class="console" hidden>{% include "papers/tasks.html" %}</div>
+{% endblock %}

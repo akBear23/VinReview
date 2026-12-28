@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block strip %}{% include "partials/tagline.html" %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="columns">
+    <section>
+      <h1>Login</h1>
+      <form method="post">
+        {% csrf_token %}
+        {{ form }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn">Login to VinReview</button>
+      </form>
+      <p class="actions"><a href="{% url 'password_link' %}">Forgot your password?</a></p>
+    </section>
+    <section>
+      <h1>New User?</h1>
+      <p>Sign up with your university email. If a colleague invited you, use the address the invitation went to.</p>
+      <a class="btn btn-large" href="{% url 'signup' %}">Sign Up</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

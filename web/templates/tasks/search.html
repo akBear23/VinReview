@@ -1,0 +1,29 @@
+{% extends "tasks/base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1>{% if q %}Results for “{{ q }}”{% else %}Search{% endif %}</h1>
+{% if results.papers or results.venues or results.people %}
+  {% if results.papers %}
+  <h2 class="section-title">Your papers</h2>
+  <ul class="plain-list results">
+    {% for paper in results.papers %}<li><a href="{% url 'forum' paper.id %}">{{ paper.title }}</a> <span class="muted">{{ paper.venue_name }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if results.venues %}
+  <h2 class="section-title">Venues</h2>
+  <ul class="plain-list results">
+    {% for venue in results.venues %}<li><a href="{% url 'venue' venue.id %}">{{ venue.short_name }}</a> <span class="muted">{{ venue.full_name }} · deadline {{ venue.deadline|day }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if results.people %}
+  <h2 class="section-title">People</h2>
+  <ul class="plain-list results">
+    {% for person in results.people %}<li><a href="{% url 'person' person.id %}">{{ person }}</a>{% if person.lab %} <span class="muted">{{ person.lab }}</span>{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+{% elif q|length < min_query %}
+<p class="muted">Type at least {{ min_query }} letters to search venues, people and the papers you can see.</p>
+{% else %}
+<p class="muted">Nothing found. Search covers venues, people and the titles of papers you can see.</p>
+{% endif %}
+{% endblock %}

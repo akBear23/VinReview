@@ -1,0 +1,40 @@
+{% extends "papers/base.html" %}
+{% block title %}{{ person }}{% endblock %}
+{% block banner %}{% if is_self %}<div class="banner"><div class="container">Currently showing your profile in View mode. Switch to Edit mode: <a class="btn" href="{% url 'profile_edit' %}">Edit Profile</a></div></div>{% endif %}{% endblock %}
+{% block content %}
+<h1>{{ person }}</h1>
+{% if person.lab %}<p class="subtitle">{{ person.lab }}</p>{% endif %}
+<p class="muted">{% icon "calendar" %} Joined {{ person.joined_at|date:"F Y" }}</p>
+<div class="columns{% if is_self %} columns-main{% endif %}">
+  <div>
+    <h3 class="section-title">Email</h3>
+    <p>{{ person.email }}</p>
+    <h3 class="section-title">Personal Links</h3>
+    <p class="links">
+      {% if person.homepage %}<a href="{{ person.homepage }}" rel="noopener nofollow">Homepage</a>{% endif %}
+      {% if person.scholar %}<a href="{{ person.scholar }}" rel="noopener nofollow">Google Scholar</a>{% endif %}
+      {% if person.orcid %}<a href="{{ person.orcid }}" rel="noopener nofollow">ORCID</a>{% endif %}
+      {% if person.linkedin %}<a href="{{ person.linkedin }}" rel="noopener nofollow">LinkedIn</a>{% endif %}
+      {% if not person.homepage and not person.scholar and not person.orcid and not person.linkedin %}<span class="muted">No links added</span>{% endif %}
+    </p>
+    <h3 class="section-title">Lab</h3>
+    <p>{% if person.lab %}{{ person.lab }}{% if person.lab.lead %}, led by {{ person.lab.lead }}{% endif %}{% else %}<span class="muted">No lab chosen</span>{% endif %}</p>
+    <h3 class="section-title">Expertise</h3>
+    <p>{% for topic in person.topics.all %}{% if not forloop.first %}, {% endif %}{{ topic }}{% empty %}<span class="muted">No areas of expertise listed</span>{% endfor %}</p>
+    {% if is_self %}
+    <h3 class="section-title">Reviews Given and Owed</h3>
+    <p>{% if owed > 0 %}You owe {{ owed }} review{{ owed|pluralize }} for the ones your papers got or are getting.{% elif balance %}You gave {{ balance }} more than you owe.{% else %}You are even.{% endif %} Each paper of yours asks {{ person.give_per_paper }} review{{ person.give_per_paper|pluralize }} from you in return. Your lab lead can change this.</p>
+    <p class="help">Only you see this.</p>
+    {% endif %}
+  </div>
+  {% if is_self %}
+  <div class="profile-papers">
+    <h3 class="section-title">Your Papers on VinReview</h3>
+    {% for paper in papers %}
+    <p><a href="{% url 'forum' paper.id %}"><strong>{{ paper.title }}</strong></a><br><span class="muted">{{ paper.registered_at|day }}, {{ paper.venue_name }}{% if paper.closed_at %}, closed{% endif %}</span></p>
+    {% empty %}<p class="muted">No papers yet</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

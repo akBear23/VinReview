@@ -1,0 +1,36 @@
+{% extends "tasks/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<div class="inbox">
+  <section aria-label="Inbox">
+    <h2 class="inbox-head">Inbox</h2>
+    <p class="inbox-name"><span>{{ user.email }}</span>{% if unread %} <span class="inbox-count">{{ unread }}<span class="visually-hidden"> unread</span></span>{% endif %}</p>
+  </section>
+  <section aria-label="Messages">
+    <div class="inbox-head">
+      <h2>Message Details</h2>
+      {% if unread %}<form method="post" action="{% url 'notifications_read' %}">{% csrf_token %}<button class="btn">Mark All as Read</button></form>{% endif %}
+    </div>
+    {% for email in page %}
+    <article class="message{% if email.read_at %} message-read{% endif %}">
+      <div class="message-status">
+        <span><span class="dot{% if not email.sent_at %} dot-failed{% endif %}"></span> {% if email.sent_at %}Email Sent{% else %}Email Failed{% endif %}{% if email.read_at %}, Read{% endif %}</span>
+        <span>{% if email.sent_at %}Sent: {{ email.sent_at|when }}{% else %}Failed: {{ email.failed_at|when }}{% endif %}</span>
+      </div>
+      <h3>{{ email.subject }}</h3>
+      <details>
+        <summary>Show Message</summary>
+        <div class="message-body">{{ email.body|urlize|linebreaks }}</div>
+        {% if not email.read_at %}
+        <form method="post" action="{% url 'notifications_read' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ email.id }}"><button class="btn btn-outline">Mark as Read</button></form>
+        {% endif %}
+      </details>
+    </article>
+    {% empty %}
+    <p class="message muted">No messages yet. Every email VinReview sends you is also kept here.</p>
+    {% endfor %}
+    {% include "tasks/pages.html" %}
+  </section>
+</div>
+{% endblock %}

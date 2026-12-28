@@ -1,0 +1,6 @@
+{% if rows %}
+<ul class="plain-list">
+  {% for row in rows %}<li>{{ row.name }} <span class="tag tag-due">Review was due {{ row.due|day }}</span></li>{% endfor %}
+</ul>
+{% else %}<p class="muted">Nobody is late with a review.</p>
+{% endif %}

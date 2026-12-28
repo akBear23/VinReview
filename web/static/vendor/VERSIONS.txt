@@ -1,0 +1,4 @@
+pdfjs-dist 6.5.438 (Apache-2.0)
+katex 0.19.4 (MIT)
+@fontsource/noto-sans 6.0.1 (OFL-1.1)
+Rebuild with scripts/vendor.sh.

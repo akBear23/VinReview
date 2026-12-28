@@ -1,0 +1,14 @@
+{% extends "papers/paper.html" %}
+{% block panel %}
+<table class="table">
+  <thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead>
+  <tbody>
+    {% for row in view.access_log %}
+    <tr><td>{{ row.at|when }}</td><td>{{ row.name }}</td>
+      <td>{% if row.allowed %}Opened the PDF of draft v{{ row.draft_number }}{% else %}<span class="tag tag-due">Refused</span> {% if row.draft_number %}Tried to open draft v{{ row.draft_number }}{% else %}Tried to open this paper or change it{% endif %}{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="3">Nobody has opened a draft yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="help">A line shows that a file was sent, not that it was read. People who run the server can read its disk without leaving a line here.</p>
+{% endblock %}

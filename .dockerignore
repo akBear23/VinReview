@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!uv.lock
+!manage.py
+!config
+!core
+!mail
+!web
+**/__pycache__

@@ -1,0 +1,40 @@
+{% extends "papers/base.html" %}
+{% block title %}Lab Console{% endblock %}
+{% block content %}
+<h1>Lab Console</h1>
+{% for lab in labs %}
+<section>
+  <h2>{{ lab }}</h2>
+  <h3 class="section-title">Schedule for new papers</h3>
+  <form method="post" action="{% url 'lab_schedule' lab.id %}" class="days">
+    {% csrf_token %}
+    <label>Ask for reviewers <span><input type="number" name="request" min="1" max="365" value="{{ lab.base_request }}" required> days before the deadline</span></label>
+    <label>Share the full draft <span><input type="number" name="draft" min="1" max="365" value="{{ lab.base_draft }}" required> days before</span></label>
+    <label>Reviews due <span><input type="number" name="review" min="1" max="365" value="{{ lab.base_review }}" required> days before</span></label>
+    <button type="submit" class="btn">Save schedule</button>
+  </form>
+  <p class="help">Papers already registered keep their dates.</p>
+  <h3 class="section-title">Members</h3>
+  <table class="table">
+    <thead><tr><th>Member</th><th>Reviews to give for each paper</th></tr></thead>
+    <tbody>
+      {% for member in lab.members.all %}
+      <tr><td><a href="{% url 'person' member.id %}">{{ member }}</a></td>
+        <td><form method="post" action="{% url 'lab_quota' member.id %}" class="input-row">{% csrf_token %}<input type="number" name="n" min="0" max="{{ max_quota }}" value="{{ member.give_per_paper }}" required aria-label="Reviews {{ member }} gives for each paper"><button type="submit" class="btn btn-outline">Save</button></form></td></tr>
+      {% empty %}<tr><td colspan="2">Nobody has chosen this lab yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="help">Lower this for new students. It applies to papers they register from now on.</p>
+</section>
+{% endfor %}
+<h2>Papers in your labs</h2>
+{% for paper in papers %}
+<section class="note">
+  <h3><a href="{% url 'forum' paper.id %}">{{ paper.title }}</a></h3>
+  <p class="meta"><span>{% icon "folder" %} {{ paper.venue_name }}</span><span>{% icon "calendar" %} Reviews due {{ paper.dates.reviews_due|day }}, submit {{ paper.dates.deadline|day }}</span><span>{{ paper.reviews_submitted }} of {{ paper.reviews_expected }} review{{ paper.reviews_expected|pluralize }} submitted</span>{% if paper.closed_at %}<span class="tag">Closed</span>{% endif %}</p>
+  {% if not paper.closed_at %}{% include "papers/late_reviewers.html" with rows=paper.late_reviewers %}{% endif %}
+</section>
+{% empty %}<p class="muted">No papers here. Papers you take part in yourself are in your own consoles.</p>
+{% endfor %}
+{% endblock %}

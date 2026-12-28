@@ -1,0 +1,2 @@
+{% for answer in answers %}<div><dt>{{ answer.label }}</dt>{% if answer.kind == "markdown" %}<dd class="prose">{{ answer.text|markdown }}</dd>{% else %}<dd>{{ answer.text }}</dd>{% endif %}</div>
+{% endfor %}

@@ -1,0 +1,20 @@
+{% if field.use_fieldset %}<fieldset class="field"{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}>
+<legend>{{ field.label }}{% if field.field.required %}<span class="required" title="required">*</span>{% endif %}</legend>
+{% else %}<div class="field">
+<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required" title="required">*</span>{% endif %}</label>
+{% endif %}
+{% if field.help_text %}<div class="help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+{% if field.field.is_markdown %}
+<div class="markdown-editor">
+  <div class="tabs tabs-small"><button type="button" aria-pressed="true" data-mode="write">Write</button><button type="button" aria-pressed="false" data-mode="preview">Preview</button></div>
+  {{ field }}
+  <div class="markdown-preview prose" hidden></div>
+  <p class="help">Markdown and TeX work here: $inline$ and $$block$$.</p>
+</div>
+{% elif field.field.suggestions is not None %}
+<div data-suggest>{{ field }}<datalist id="{{ field.auto_id }}_list">{% for topic in field.field.suggestions %}<option value="{{ topic }}">{% endfor %}</datalist></div>
+{% elif field.field.is_pdf %}
+<div class="file-input"><label class="btn btn-outline">Choose PDF{{ field }}</label> <output for="{{ field.id_for_label }}">No file chosen</output></div>
+{% else %}{{ field }}{% endif %}
+{% if field.errors %}<div class="field-error" role="alert">{{ field.errors }}</div>{% endif %}
+{% if field.use_fieldset %}</fieldset>{% else %}</div>{% endif %}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run a command in the project's environment, which lives outside this fuseblk mount.
+# Example: scripts/dev python manage.py runserver
+cd "$(dirname "$0")/.." || exit 1
+export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$HOME/.venvs/vinreview}"
+[ -f .env ] && export UV_ENV_FILE=.env
+exec uv run "$@"

@@ -1,0 +1,1 @@
+{% if next %}<strong><a href="{{ next.url }}">{{ next.label }}</a></strong><br><span class="tag{% if next.late %} tag-due{% endif %}">{% if next.late %}Was due{% else %}Due{% endif %} {{ next.due|day }}</span>{% else %}<span class="muted">Nothing to do</span>{% endif %}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>symbol { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }</style>
+  </defs>
+  <symbol id="search" viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="4.3"/><path d="M10 10l4 4"/></symbol>
+  <symbol id="arrow-left" viewBox="0 0 16 16"><path d="M15 8H1.5M5.5 4l-4 4 4 4"/></symbol>
+  <symbol id="arrow-right" viewBox="0 0 16 16"><path d="M1 8h13.500M10.500 4l4 4-4 4"/></symbol>
+  <symbol id="clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.500V8l2.500 1.500"/></symbol>
+  <symbol id="calendar" viewBox="0 0 16 16"><path d="M2 3.500h12v10.500H2zM2 6.500h12M5 1.500v3M11 1.500v3"/></symbol>
+  <symbol id="globe" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.300"/><path d="M1.700 8h12.600M8 1.700c4 4 4 8.600 0 12.600M8 1.700c-4 4-4 8.600 0 12.600"/></symbol>
+  <symbol id="external" viewBox="0 0 16 16"><path d="M12.500 9v4.500h-10v-10H7M9.500 2H14v4.500M14 2L7.500 8.500"/></symbol>
+  <symbol id="mail" viewBox="0 0 16 16"><path d="M1.500 3.500h13v9h-13zM1.500 4l6.500 5 6.500-5"/></symbol>
+  <symbol id="eye" viewBox="0 0 16 16"><path d="M1 8c3.500-5.500 10.500-5.500 14 0-3.500 5.500-10.500 5.500-14 0z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="folder" viewBox="0 0 16 16"><path d="M1.500 13V3h4.500l1.500 2h7v8z"/></symbol>
+  <symbol id="copies" viewBox="0 0 16 16"><path d="M5.500 4.500h8v10h-8zM3 11.500V1.500h7.500"/></symbol>
+  <symbol id="download" viewBox="0 0 16 16"><path d="M8 1.500V10M4.500 7L8 10.500 11.500 7M2 11v3h12v-3"/></symbol>
+  <symbol id="file" viewBox="0 0 16 16"><path d="M3 1.500h6.500L13 5v9.500H3zM9.500 1.500V5H13M5.500 8.500h5M5.500 11h5"/></symbol>
+  <symbol id="check" viewBox="0 0 16 16"><path d="M2.500 8.500l3.500 4 7.500-9"/></symbol>
+  <symbol id="close" viewBox="0 0 16 16"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></symbol>
+</svg>

@@ -1,0 +1,29 @@
+{% extends "papers/base.html" %}
+{% block title %}Change deadline{% endblock %}
+{% block strip %}{% url 'forum' view.id as forum_url %}{% include "partials/back.html" with url=forum_url label=view.title %}{% endblock %}
+{% block content %}
+<h1>Change deadline</h1>
+{% if view.new_venue_deadline %}<p class="alert alert-warning">{{ view.venue_name }} now has the deadline {{ view.new_venue_deadline|day }}. Confirm a date below, new or current, to clear this notice.</p>{% endif %}
+<form method="get" class="form-panel">
+  {{ form }}
+  <button type="submit" class="btn{% if dates %} btn-outline{% endif %}">Show the new schedule</button>
+</form>
+{% if dates %}
+<table class="table">
+  <thead><tr><th></th><th>Now</th><th>After the change</th></tr></thead>
+  <tbody>
+    <tr><th>Draft due</th><td>{{ view.dates.draft_due|day }}</td><td>{{ dates.draft_due|day }}</td></tr>
+    <tr><th>Reviews due</th><td>{{ view.dates.reviews_due|day }}</td><td>{{ dates.reviews_due|day }}</td></tr>
+    <tr><th>Submit</th><td>{{ view.dates.deadline|day }}</td><td>{{ dates.deadline|day }}</td></tr>
+  </tbody>
+</table>
+{% if view.venue_deadline and dates.deadline > view.venue_deadline %}<p class="alert alert-warning">This is after {{ view.venue_name }} closes, on {{ view.venue_deadline|day }}.</p>{% endif %}
+<p>Everyone you invited gets an email when the dates change.</p>
+<form method="post" class="input-row">
+  {% csrf_token %}
+  <input type="hidden" name="deadline" value="{{ dates.deadline|date:'Y-m-d' }}">
+  <button type="submit" class="btn">Use these dates</button>
+  <a class="btn btn-outline" href="{% url 'forum' view.id %}">Cancel</a>
+</form>
+{% endif %}
+{% endblock %}

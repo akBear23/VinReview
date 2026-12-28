@@ -1,0 +1,39 @@
+{% extends "venues/base.html" %}
+{% block title %}All Venues{% endblock %}
+{% block strip %}{% url 'home' as home %}{% include "partials/back.html" with url=home label="Homepage" %}{% endblock %}
+{% block content %}
+<h1>All Venues</h1>
+<form class="venue-filter" role="search">
+  <label>Name <input type="text" name="q" value="{{ q }}"></label>
+  <label>Area
+    <select name="area">
+      <option value="">All areas</option>
+      {% for name in areas %}<option{% if name == area %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="btn">Filter</button>
+  {% if q or area %}<a href="{% url 'venues' %}">Clear</a>{% endif %}
+</form>
+<h2>Open for Submissions ({{ open_venues|length }})</h2>
+{% if open_venues %}
+<table class="table">
+  <thead><tr><th>Venue</th><th>Location</th><th>Deadline</th></tr></thead>
+  <tbody>
+    {% for venue in open_venues %}
+    <tr>
+      <td><a href="{% url 'venue' venue.id %}"><strong>{{ venue }}</strong></a><div class="muted">{{ venue.full_name }}</div></td>
+      <td>{{ venue.location }}</td>
+      <td>{{ venue.cutoff_utc|when }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No open venues match.</p>
+{% endif %}
+<p>Is yours missing? <a href="{% url 'paper_new' %}">Submit for another venue</a> and enter its deadline yourself.</p>
+<section class="all-venues">
+  <h2>By Name</h2>
+  {% include "venues/series_names.html" %}
+</section>
+{% endblock %}

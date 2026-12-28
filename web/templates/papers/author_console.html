@@ -1,0 +1,49 @@
+{% extends "papers/base.html" %}
+{% block title %}Author Console{% endblock %}
+{% block strip %}{% url 'home' as home_url %}{% include "partials/back.html" with url=home_url label="Homepage" %}{% endblock %}
+{% block content %}
+<h1>{{ venue.full_name|default:"Other venues" }}</h1>
+<div class="tabs" data-tabs role="tablist" aria-label="Author Console">
+  <button type="button" role="tab" data-tab="submissions" aria-controls="submissions" aria-selected="true">Your Submissions</button>
+  <button type="button" role="tab" data-tab="tasks" aria-controls="tasks" aria-selected="false">Author Tasks</button>
+</div>
+<div id="submissions" role="tabpanel" class="console">
+  <table class="table">
+    <thead><tr><th>#</th><th>Submission Summary</th><th>Reviews</th><th>Next Step</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      {% with paper=row.paper %}
+      <tr>
+        <td><strong>{{ paper.id }}</strong></td>
+        <td>
+          <h4><a href="{% url 'forum' paper.id %}">{{ paper.title }}</a></h4>
+          {% with latest=paper.drafts|last %}{% if latest %}<p><a href="{% url 'draft_file' latest.id %}">{% icon "download" %} Download PDF</a></p>{% endif %}{% endwith %}
+          <p>{{ paper.authors|join:", " }}</p>
+          <span class="tag">{{ row.stage }}</span>
+          <details><summary>Show details</summary>
+            <dl class="facts">
+              <div><dt>Keywords</dt><dd>{{ paper.keywords|join:", " }}</dd></div>
+              <div><dt>Abstract</dt><dd class="prose">{{ paper.abstract|markdown }}</dd></div>
+              <div><dt>Schedule</dt><dd>draft {{ paper.dates.draft_due|day }}, reviews {{ paper.dates.reviews_due|day }}, submit {{ paper.dates.deadline|day }}</dd></div>
+            </dl>
+          </details>
+        </td>
+        <td>
+          <h4 class="count">{{ paper.reviews_submitted }} of {{ paper.reviews_expected }} review{{ paper.reviews_expected|pluralize }} submitted</h4>
+          <ul class="plain-list scores">
+            {% for review in paper.reviews %}
+            <li><strong>{{ review.by }}</strong>{% for label, score in review.scores.items %}{% if forloop.first %}: {% else %} / {% endif %}{{ label }}: {{ score }}{% endfor %}<br><a href="{% url 'forum' paper.id %}#review-{{ review.id }}">Read review</a></li>
+            {% endfor %}
+          </ul>
+          <ul class="plain-list scores">{% for average in row.averages %}<li><strong>Average {{ average.label }}:</strong> {{ average.mean|floatformat:2 }} (Min: {{ average.min }}, Max: {{ average.max }})</li>{% endfor %}</ul>
+        </td>
+        <td>{% include "papers/next_step.html" with next=row.next %}</td>
+      </tr>
+      {% endwith %}
+      {% empty %}<tr><td colspan="4">You have no papers here. {% if venue %}<a href="{% url 'venue' venue.id %}">Submit one for internal review</a>{% else %}<a href="{% url 'paper_new' %}">Submit one for internal review</a>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div id="tasks" role="tabpanel" class="console" hidden>{% include "papers/tasks.html" %}</div>
+{% endblock %}

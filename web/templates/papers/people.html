@@ -1,0 +1,53 @@
+{% extends "papers/paper.html" %}
+{% block panel %}
+{% if view.can_manage %}<p><a class="btn" href="{% url 'paper_invite' view.id %}">Invite people</a></p>{% endif %}
+<table class="table">
+  <thead><tr><th>Person</th><th>Role</th><th>Invitation</th><th>Can open</th><th></th></tr></thead>
+  <tbody>
+    {% for person in view.people %}
+    <tr>
+      <td><a href="{% url 'person' person.person_id %}">{{ person.name }}</a><br><span class="muted">{{ person.email }}</span></td>
+      <td>{{ person.role|capfirst }}</td>
+      <td>{{ person.state|capfirst }}</td>
+      <td>
+        {% if person.state == "accepted" %}
+        {% for draft in view.drafts %}
+        <form method="post" action="{% url 'draft_access' draft.id %}" class="access">
+          {% csrf_token %}
+          <input type="hidden" name="person" value="{{ person.person_id }}">
+          <span>v{{ draft.number }}: {% if draft.id in person.open_draft_ids %}yes{% else %}no{% endif %}</span>
+          {% if view.can_manage %}{% if draft.id in person.open_draft_ids %}<button class="btn-link" name="allowed" value="no" aria-label="Stop {{ person.name }} opening v{{ draft.number }}">Take away</button>{% else %}<button class="btn-link" name="allowed" value="yes" aria-label="Let {{ person.name }} open v{{ draft.number }}">Allow</button>{% endif %}{% endif %}
+        </form>
+        {% empty %}<span class="muted">No draft yet</span>
+        {% endfor %}
+        {% endif %}
+      </td>
+      <td>{% if view.can_manage and person.state == "accepted" or view.can_manage and person.state == "invited" %}<form method="post" action="{% url 'remove' person.participant_id %}">{% csrf_token %}<button class="btn btn-outline" aria-label="Remove {{ person.name }}">Remove</button></form>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Nobody is invited yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="help">Taking access away works at once, but it cannot recall a file somebody already downloaded.</p>
+{% if view.can_manage %}
+{# Kept off the discussion page, so no page shows reviewers' names and their aliases together. #}
+<form id="upload" class="form-panel" method="post" action="{% url 'draft_upload' view.id %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h3>Upload draft v{{ view.drafts|length|add:1 }}</h3>
+  {{ upload }}
+  {% if readers %}
+  <fieldset class="field"><legend>Who can open this version</legend>
+    {% for person in readers %}<label><input type="checkbox" name="allow" value="{{ person.person_id }}"{% if not latest or latest.id in person.open_draft_ids %} checked{% endif %}> {{ person.name }} ({{ person.role }})</label><input type="hidden" name="shown" value="{{ person.person_id }}">{% endfor %}
+  </fieldset>
+  {% endif %}
+  <p class="help">{% if latest %}Ticked: who can open v{{ latest.number }} now. {% endif %}Anyone who accepts an invitation later can open the latest version.</p>
+  <button type="submit" class="btn">Upload</button>
+</form>
+<form id="authors" method="post" action="{% url 'paper_coauthors' view.id %}" class="form-panel">
+  {% csrf_token %}
+  {% include "forms/people_picker.html" with name="coauthors" label="Coauthors" people=coauthor_emails %}
+  <p class="help">You are always an author. Coauthors can read every draft and submitted review.</p>
+  <button type="submit" class="btn">Save authors</button>
+</form>
+{% endif %}
+{% endblock %}

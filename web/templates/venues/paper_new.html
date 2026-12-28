@@ -1,0 +1,18 @@
+{% extends "venues/base.html" %}
+{% block title %}Submit for Another Venue{% endblock %}
+{% block strip %}{% url 'home' as home %}{% include "partials/back.html" with url=home label="Homepage" %}{% endblock %}
+{% block content %}
+<h1>Submit for Another Venue</h1>
+<p>Use this for a journal or conference that is not in <a href="{% url 'venues' %}">All Venues</a>.</p>
+{% if deadline %}
+<div class="form-panel submission">
+  <div class="form-panel-head"><strong>Deadline: {{ deadline|day }}</strong> <a href="{% url 'paper_new' %}">Change</a></div>
+  {% url 'home' as cancel_url %}{% include "venues/submission_form.html" %}
+</div>
+{% else %}
+<form class="form-panel">
+  {{ choice.deadline.as_field_group }}
+  <button type="submit" class="btn">Continue</button>
+</form>
+{% endif %}
+{% endblock %}

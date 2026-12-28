@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block strip %}{% include "partials/tagline.html" %}{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Sign Up</h1>
+  <p>We email you a link to choose your password. It also works if a colleague already invited you.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit" class="btn">Send me the link</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "tasks/base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<h1>Activity</h1>
+<div class="activity">
+  {% for event, ago in rows %}
+  <article class="card">
+    <p class="activity-line"><span><strong>{{ event.who }}</strong> {{ event.text }}</span> <time datetime="{{ event.at|date:'c' }}" title="{{ event.at|when }}">{{ ago }}</time></p>
+    <h2><a href="{% url 'forum' event.paper_id %}">{{ event.paper_title }}</a></h2>
+  </article>
+  {% empty %}
+  <p class="muted">Nothing has happened on your papers yet.</p>
+  {% endfor %}
+  {% include "tasks/pages.html" %}
+</div>
+{% endblock %}

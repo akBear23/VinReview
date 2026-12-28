@@ -1,0 +1,49 @@
+/* Styles for templates/tasks. Shared components are in base.css. */
+
+.task-group { padding-bottom: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.task-group > summary { position: relative; margin-bottom: 10px; list-style: none; cursor: pointer; color: var(--link); }
+.task-group > summary::-webkit-details-marker { display: none; }
+.task-group > summary::before { content: ""; position: absolute; left: -18px; top: 13px; border: 6px solid transparent; border-left-color: currentColor; border-right: 0; }
+.task-group[open] > summary::before { left: -20px; top: 16px; border: 6px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+.task-group h2 { margin: 0 0 4px; padding: 0; border: 0; color: inherit; font-weight: 400; }
+.task-group ul { max-width: 916px; }
+.card-task h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin-bottom: 6px; font-size: 16px; }
+.card-task .tag { font-weight: 400; }
+.task-paper { color: var(--muted); overflow-wrap: anywhere; }
+
+.inbox { display: grid; grid-template-columns: 245px minmax(0, 850px); gap: 0 16px; }
+.inbox-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0; padding: 0 8px; border-bottom: 2px solid var(--line); }
+.inbox h2 { margin: 0; color: var(--text); font-size: 14px; }
+.inbox-head h2 { padding: 0; border: 0; }
+.inbox-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; padding: 12px 10px; border-radius: var(--radius); background: var(--selected); color: #ffffff; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.inbox-count { padding: 1px 7px; border-radius: 10px; background: #ffffff; color: var(--selected); font-size: 12px; }
+.message { margin: 0; padding: 8px; border-bottom: 1px solid var(--line); }
+.message-read { background: var(--read); }
+.message-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.message h3 { margin: 6px 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.message-read h3 { color: #56606b; }
+.message summary { width: fit-content; list-style: none; color: var(--link); cursor: pointer; }
+.message summary::-webkit-details-marker { display: none; }
+.message summary:hover { text-decoration: underline; }
+.message-body { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); background: #ffffff; overflow-wrap: anywhere; }
+.message-body > :last-child { margin-bottom: 0; }
+.dot { display: inline-block; width: 14px; height: 14px; margin-right: 2px; border-radius: 50%; background: #008000; vertical-align: -2px; }
+.dot-failed { background: #b3261e; }
+
+.activity { max-width: 800px; }
+.activity-line { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.activity-line time { flex: none; }
+.activity h2 { margin: 0; padding: 0; border: 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+
+.results li { padding: 5px 0; overflow-wrap: anywhere; }
+.results a { font-size: 16px; }
+.pages { display: flex; gap: 16px; margin-top: 16px; }
+
+@media (max-width: 1240px) {
+  .task-group > summary { padding-left: 20px; }
+  .task-group > summary::before { left: 2px; }
+  .task-group[open] > summary::before { left: 0; }
+}
+@media (max-width: 992px) {
+  .inbox { grid-template-columns: minmax(0, 1fr); }
+}

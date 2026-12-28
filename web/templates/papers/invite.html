@@ -1,0 +1,35 @@
+{% extends "papers/base.html" %}
+{% block title %}Invite people{% endblock %}
+{% block strip %}{% url 'forum' view.id as forum_url %}{% include "partials/back.html" with url=forum_url label=view.title %}{% endblock %}
+{% block content %}
+<h1>Invite people</h1>
+<p>Inviting someone lets them open the latest draft once they accept. Until then they see the title, authors, abstract and schedule. Reviews are due {{ view.dates.reviews_due|day }}.</p>
+
+<h3 class="section-title">Suggested reviewers</h3>
+<table class="table">
+  <thead><tr><th>Person</th><th>Shared topics</th><th>Reviewing now</th><th></th></tr></thead>
+  <tbody>
+    {% for suggestion in suggestions %}
+    <tr>
+      <td><a href="{% url 'person' suggestion.person.id %}">{{ suggestion.person }}</a>{% if suggestion.person.lab %}<br><span class="muted">{{ suggestion.person.lab }}</span>{% endif %}</td>
+      <td>{{ suggestion.shared_topics|join:", " }}</td>
+      <td>{{ suggestion.load }} paper{{ suggestion.load|pluralize }}</td>
+      <td><form method="post">{% csrf_token %}<input type="hidden" name="role" value="reviewer"><button class="btn" name="email" value="{{ suggestion.person.email }}" aria-label="Invite {{ suggestion.person }}">Invite</button></form></td>
+    </tr>
+    {% empty %}<tr><td colspan="4">Nobody else at VinUni lists the topics {{ view.keywords|join:", " }} yet. Search by name below.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="help">Suggestions share a topic with this paper. People already on the paper are never suggested.</p>
+
+<h3 class="section-title">Invite by name or email</h3>
+<form method="post" class="form-panel">
+  {% csrf_token %}
+  {% include "forms/people_picker.html" with name="email" label="People" %}
+  <fieldset class="field"><legend>Role</legend>
+    <label><input type="radio" name="role" value="reviewer" checked> Reviewer: reads the draft and writes a review</label>
+    <label><input type="radio" name="role" value="viewer"> Viewer: reads the draft only, for example a supervisor</label>
+  </fieldset>
+  <button type="submit" class="btn">Send invitations</button>
+</form>
+{% endblock %}

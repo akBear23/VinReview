@@ -1,0 +1,40 @@
+{% extends "venues/base.html" %}
+{% block title %}{{ venue }}{% endblock %}
+{% block strip %}{% url 'venue_series' venue.series as series_url %}{% url 'home' as home %}{% if venue.hidden %}{% include "partials/back.html" with url=home label="Homepage" %}{% else %}{% include "partials/back.html" with url=series_url label=venue.series %}{% endif %}{% endblock %}
+{% block content %}
+<h1>{{ venue.full_name }}</h1>
+<p class="subtitle">{{ venue }}</p>
+<div class="venue-facts">
+  {% if venue.location %}<span>{% icon "globe" %} {{ venue.location }}</span>{% endif %}
+  {% if venue.dates %}<span>{% icon "calendar" %} {{ venue.dates }}</span>{% endif %}
+  {% if venue.website %}<a href="{{ venue.website }}" rel="noopener noreferrer nofollow">{% icon "external" %} {{ venue.website }}</a>{% endif %}
+  {% if venue.contact %}<a href="mailto:{{ venue.contact }}">{% icon "mail" %} {{ venue.contact }}</a>{% endif %}
+</div>
+<dl class="facts">
+  {% if venue.abstract_cutoff_utc %}<div><dt>Abstract deadline</dt><dd>{{ venue.abstract_cutoff_utc|when }}</dd></div>{% endif %}
+  <div><dt>Paper deadline</dt><dd>{{ venue.cutoff_utc|when }}, which is {{ venue.printed_deadline|date:"d M Y, H:i" }} {{ venue.tz }}</dd></div>
+</dl>
+<p class="muted">
+  {% if venue.source == "ccfddl" %}Deadline from the ccfddl project{% elif venue.source == "openreview" %}Deadline and form from the public OpenReview API{% else %}Entered by an administrator{% endif %}{% if venue.synced_at %}, checked {{ venue.synced_at|when }}{% endif %}.
+  Always confirm it on the venue's own website.
+</p>
+{% if consoles %}<p>{% for console in consoles %}<a class="btn btn-outline" href="{{ console.url }}">{{ console.label }}</a> {% endfor %}</p>{% endif %}
+
+{% if is_open %}
+<details class="form-panel submission"{% if form.is_bound %} open{% endif %}>
+  <summary class="form-panel-head"><span class="add">Add:</span> <span class="btn btn-large">{{ venue }}: Submit for internal review</span> <span class="deadline">Deadline: {{ venue.cutoff_utc|when }}</span></summary>
+  {% url 'venue' venue.id as cancel_url %}{% include "venues/submission_form.html" %}
+</details>
+{% else %}
+<div class="form-panel">This venue no longer takes papers for internal review. For another deadline, <a href="{% url 'paper_new' %}">submit for another venue</a>.</div>
+{% endif %}
+
+<div class="tabs"><a href="#recent" aria-current="page">Recent Activity</a></div>
+<div class="tab-panel" id="recent">
+  {% for event in events %}
+  <div class="card"><h4><a href="{% url 'forum' event.paper_id %}">{{ event.paper_title }}</a></h4>{{ event.who }} {{ event.text }} <span class="muted">{{ event.at|timesince }} ago</span></div>
+  {% empty %}
+  <p class="muted"><em>No recent activity to display. Only papers you take part in appear here.</em></p>
+  {% endfor %}
+</div>
+{% endblock %}

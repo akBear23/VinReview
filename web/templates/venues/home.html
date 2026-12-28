@@ -1,0 +1,35 @@
+{% extends "venues/base.html" %}
+{% block title %}Home{% endblock %}
+{% block strip %}{% include "partials/tagline.html" %}{% endblock %}
+{% block content %}
+<h1 class="visually-hidden">VinReview</h1>
+{% for source in late_sources %}
+<p class="alert alert-warning" role="status">Deadlines from {{ source.source }} were last updated on {{ source.last|when }}. Check the log of the daily venue sync.</p>
+{% endfor %}
+<div class="columns">
+  <section>
+    <h2>Your Active Consoles</h2>
+    <ul class="plain-list venue-links">
+      {% for console in consoles %}<li><a href="{{ console.url }}">{{ console.label }}</a></li>{% endfor %}
+      {% for paper in shared %}<li><a href="{% url 'forum' paper.id %}">{{ paper.title }}</a><div class="due">Shared with you to read</div></li>{% endfor %}
+    </ul>
+    {% if not consoles and not shared %}<p class="muted">{% if has_closed %}You have no open papers or reviews. Your closed papers are in <a href="{% url 'profile' %}">your profile</a>.{% else %}You have no papers or reviews yet. Choose a venue to submit your first paper.{% endif %}</p>{% endif %}
+  </section>
+  <section>
+    <h2>Open for Submissions</h2>
+    <ul class="plain-list venue-links">
+      {% for venue in open_venues %}
+      <li><a href="{% url 'venue' venue.id %}">{{ venue }}</a><div class="due">{% icon "clock" %} Due {{ venue.cutoff_utc|when }}</div></li>
+      {% empty %}
+      <li class="muted due">No open venues are listed right now.</li>
+      {% endfor %}
+    </ul>
+    {% if open_count > open_venues|length %}<p><a href="{% url 'venues' %}">Show all {{ open_count }} venues</a></p>{% endif %}
+    <p><a href="{% url 'paper_new' %}">My venue is not listed</a></p>
+  </section>
+</div>
+<section class="all-venues">
+  <h2>All Venues</h2>
+  {% include "venues/series_names.html" %}
+</section>
+{% endblock %}

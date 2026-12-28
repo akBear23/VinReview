@@ -1,0 +1,10 @@
+{# {% include "forms/people_picker.html" with name="coauthors" label="Authors" people=emails %} posts one `name` value per chip. #}
+<div class="field picker" data-name="{{ name }}" data-search-url="{% url 'people_search' %}">
+  <label for="picker_{{ name }}">{{ label }}</label>
+  <div class="help">Search by name or email. Type a full email address to add someone who is not listed.</div>
+  <ul class="chips">
+    {% for person in people %}<li class="chip"><span>{{ person }}</span><button type="button" aria-label="Remove {{ person }}">{% icon "close" %}</button><input type="hidden" name="{{ name }}" value="{{ person }}"></li>{% endfor %}
+  </ul>
+  <div class="input-row"><input type="search" id="picker_{{ name }}" autocomplete="off"><button type="button" class="btn" data-find>Search</button></div>
+  <ul class="picker-results" aria-live="polite"></ul>
+</div>

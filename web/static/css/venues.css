@@ -1,0 +1,31 @@
+/* Styles for templates/venues. Shared components are in base.css. */
+
+.venue-links li { margin: 0 0 13px; overflow-wrap: anywhere; }
+.venue-links a { font-size: 23px; line-height: 1.25; }
+.venue-links .due { font-size: 14px; }
+
+.all-venues { margin-top: 40px; }
+.series-names { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-size: 19px; }
+.series-names b { color: var(--bar); }
+
+.venue-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 0 0 28px; }
+.venue-filter label { flex: 0 1 300px; }
+.venue-filter .btn { min-height: 34px; }
+
+.series-year { margin-bottom: 24px; }
+.series-year h2 { font-size: 18px; padding-bottom: 6px; }
+.series-year li { margin-bottom: 8px; }
+.series-year strong { font-size: 17px; }
+
+.venue-facts { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 12px; color: var(--muted); font-size: 17px; overflow-wrap: anywhere; }
+
+.submission > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; list-style: none; cursor: pointer; }
+.submission > summary::-webkit-details-marker { display: none; }
+.submission:not([open]) > summary { margin-bottom: -8px; border-bottom: 0; }
+.submission .add { font-weight: 700; }
+.submission .deadline { font-size: 12px; color: var(--muted); }
+.submission .required-note { color: var(--bar); font-size: 12px; }
+.submission .authors { margin-bottom: 20px; }
+.submission .authors .picker { margin-bottom: 4px; }
+.submission .readers, .submission .schedule { margin: 0 0 16px; }
+.submission .schedule .alert { margin-top: 8px; }

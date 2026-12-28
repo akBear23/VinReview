@@ -1,0 +1,88 @@
+{% extends "papers/paper.html" %}
+{% load static %}
+{% block js %}<script type="module" src="{% static 'js/forum.js' %}"></script>{% endblock %}
+{% block panel %}
+{% if view.role == "lab_lead" %}
+<p>{{ view.reviews_submitted }} of {{ view.reviews_expected }} review{{ view.reviews_expected|pluralize }} submitted.</p>
+{% include "papers/late_reviewers.html" with rows=view.late_reviewers %}
+<p class="help">Lab leads see who is late with a review. Drafts and reviews, and who wrote them, stay with the authors and their reviewers.</p>
+{% else %}
+{% if view.reviews_expected is not None %}<p>{{ view.reviews_submitted }} of {{ view.reviews_expected }} review{{ view.reviews_expected|pluralize }} submitted.</p>{% endif %}
+{% if threads %}
+<div class="filters" data-filters hidden>
+  <select data-filter="type" aria-label="Filter by type"><option value="">Filter by type…</option><option value="review">Review</option><option value="reply">Reply</option></select>
+  <select data-filter="by" aria-label="Filter by author"><option value="">Filter by author…</option></select>
+  <input type="search" data-filter="text" placeholder="Search keywords…" aria-label="Search keywords">
+  <select data-sort aria-label="Sort"><option value="new">Sort: Newest First</option><option value="old">Sort: Oldest First</option></select>
+  <div class="levels" role="group" aria-label="How much to show">
+    <button type="button" data-level="title" aria-label="Titles only" aria-pressed="false">−</button><button type="button" data-level="short" aria-label="Shortened" aria-pressed="false">=</button><button type="button" data-level="full" aria-label="Everything" aria-pressed="true">≡</button>
+  </div>
+  <output data-shown aria-live="polite"></output>
+</div>
+{% endif %}
+<div data-threads data-level="full">
+  {% for thread in threads %}
+  {% with review=thread.review %}
+  <section class="thread" data-at="{{ review.submitted_at|date:'U' }}">
+    <article class="note" id="review-{{ review.id }}" data-type="review" data-by="{{ review.by }}">
+      <h3>{% if review.submitted_at %}Review by {{ review.by }}{% else %}Your unfinished review{% endif %}</h3>
+      <div class="meta">
+        <span><span class="tag tag-review">Review</span> by {{ review.by }}</span>
+        {% if review.submitted_at %}<span>{% icon "calendar" %} {{ review.submitted_at|when }}</span>{% endif %}
+        <span>{% icon "copies" %} draft v{{ review.draft_number }}</span>
+        <span>{% icon "eye" %} {% if review.submitted_at %}Authors, {{ review.by }}{% else %}Only you, until you submit it{% endif %}</span>
+      </div>
+      {% if review.mine and review.submitted_at %}
+      <div class="signed">
+        {% if review.signed %}The authors see your name on this review.
+        {% else %}The authors see an alias instead of your name.
+        {% if view.can_reply %}<button type="button" class="btn-link" popovertarget="reveal">Show my name</button>
+        <form id="reveal" class="dialog" popover method="post" action="{% url 'reveal' view.participant_id %}">
+          {% csrf_token %}
+          <h3>Show your name to the authors?</h3>
+          <p>Your name replaces the alias on this review, its comments and your replies. You cannot hide it again.</p>
+          <div class="input-row"><button type="submit" class="btn">Show my name</button><button type="button" class="btn btn-outline" popovertarget="reveal">Cancel</button></div>
+        </form>{% endif %}
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="note-body">
+        <dl class="facts">{% include "papers/answers.html" with answers=review.answers %}</dl>
+        {% if review.highlights %}
+        <h4>Comments on the PDF</h4>
+        <ul class="plain-list pdf-comments">
+          {% for highlight in review.highlights %}
+          <li>
+            {% if highlight.draft_id in openable %}<a href="{% url 'draft' highlight.draft_id %}#highlight-{{ highlight.id }}">v{{ highlight.draft_number }}, p.{{ highlight.page }}</a>{% else %}v{{ highlight.draft_number }}, p.{{ highlight.page }}{% endif %}
+            {% if highlight.quote %}<q>{{ highlight.quote }}</q>{% endif %}
+            {% if highlight.body %}<div class="prose">{{ highlight.body|markdown }}</div>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% if review.submitted_at and view.can_reply %}{% include "papers/reply_form.html" with form=thread.form parent="" review_id=review.id %}{% endif %}
+    </article>
+    {% for item in thread.replies %}
+    {% with reply=item.reply %}
+    <article class="note reply depth-{{ item.depth }}" id="reply-{{ reply.id }}" data-type="reply" data-by="{{ reply.by }}">
+      <h4>Response by {{ reply.by }}</h4>
+      <div class="meta">
+        <span><span class="tag tag-reply">Reply</span> by {{ reply.by }}{% if reply.mine %} (you){% endif %}</span>
+        <span>{% icon "calendar" %} {{ reply.created_at|when }}</span>
+        <span>{% icon "eye" %} Authors, {{ review.by }}</span>
+      </div>
+      <div class="note-body prose">{{ reply.body|markdown }}</div>
+      {% if view.can_reply %}{% include "papers/reply_form.html" with form=item.form parent=reply.id review_id=review.id %}{% endif %}
+    </article>
+    {% endwith %}
+    {% endfor %}
+  </section>
+  {% endwith %}
+  {% empty %}
+  <p class="muted">{% if view.role == "reviewer" %}You have not started your review.{% elif view.role == "viewer" or view.role == "invited" %}Reviews are visible to the authors and to the reviewer who wrote them.{% else %}No reviews yet. You will see each one here when its reviewer submits it.{% endif %}</p>
+  {% endfor %}
+</div>
+<p class="muted" data-nothing hidden>Nothing matches these filters.</p>
+{% endif %}
+{% endblock %}

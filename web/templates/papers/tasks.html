@@ -1,0 +1,7 @@
+{% for task in tasks %}
+<div class="card card-task">
+  <h4><a href="{{ task.url }}">{{ task.label }}</a></h4>
+  <p class="meta"><span>{{ task.paper.title }}</span>{% if task.done_at %}<span>{% icon "check" %} Done {{ task.done_at|day }}</span>{% else %}<span class="tag{% if task.late %} tag-due{% endif %}">{% if task.late %}Was due{% else %}Due{% endif %} {{ task.due|day }}</span>{% endif %}</p>
+</div>
+{% empty %}<p class="muted">No tasks here.</p>
+{% endfor %}

@@ -1,0 +1,5 @@
+<li class="comment" data-page="{{ highlight.page }}" data-id="{{ highlight.id }}">
+  <div class="meta"><button type="button" class="btn-link" data-go>p.<span data-page-label>{{ highlight.page }}</span></button>{% if by and not writing %}<span>{{ by }}</span>{% endif %}{% if writing %}<button type="button" class="btn-link" data-delete>Delete</button>{% endif %}</div>
+  <q{% if not highlight.quote %} hidden{% endif %}>{{ highlight.quote }}</q>
+  <div class="prose">{% if highlight.body %}{{ highlight.body|markdown }}{% endif %}</div>
+</li>

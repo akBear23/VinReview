@@ -1,0 +1,87 @@
+% VinReview: one-page pitch. Compiles on Overleaf with pdfLaTeX, no extra files needed.
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{mathpazo}
+\usepackage[a4paper,top=1.8cm,bottom=1.5cm,left=2.1cm,right=2.1cm]{geometry}
+\usepackage{microtype,xcolor,tikz,enumitem,titlesec}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{calc}
+
+% ---- Edit these ----
+\newcommand{\product}{VinReview}
+% --------------------
+
+\definecolor{ink}{HTML}{1D2733}
+\definecolor{accent}{HTML}{A63D2F}
+\definecolor{muted}{HTML}{5B6673}
+\definecolor{band}{HTML}{F1E4DF}
+\color{ink}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\titleformat{\section}{\sffamily\bfseries\normalsize\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt}{5pt}
+\setlist[itemize]{leftmargin=1.1em,itemsep=4.5pt,topsep=2pt,parsep=0pt,label=\textcolor{accent}{\textbullet}}
+
+\linespread{1.05}\selectfont
+\begin{document}
+
+{\sffamily\bfseries\fontsize{27}{29}\selectfont \product}\par
+\vspace{5pt}
+{\sffamily\fontsize{12.4}{16}\selectfont A web app that gets your paper reviewed by colleagues before you submit it to a conference.}\par
+\vspace{5pt}{\color{accent}\hrule height 1pt}
+
+\section{Feedback comes too late to use}
+\textbf{VinUni researchers have no dependable way to get a draft read by colleagues early enough to act on the comments.} Authors ask around by chat, often in the last few days. Who replies depends on who they know, reviewers get rushed requests, and lab leads see problems when it is too late to fix them.
+
+\vspace{5pt}
+Planned internal review is established practice elsewhere: a UCSF research centre has run it for over thirty years,\footnotemark[1] and an MIT centre assigns two or three reviewers per manuscript.\footnotemark[2] VinUni does not have a shared platform for it yet.
+
+\section{One deadline becomes a review schedule}
+An author registers a paper and its deadline. \product{} works out the dates from the lab's own schedule and emails the right person at each step. For example:
+
+\vspace{13pt}
+{\centering
+\begin{tikzpicture}[x=0.69cm,y=1cm,font=\sffamily\footnotesize]
+  \fill[band] (7,-0.13) rectangle (14,0.13);
+  \fill[accent!55] (14,-0.13) rectangle (21,0.13);
+  \draw[ink,line width=0.8pt] (0,0)--(7,0);
+  \foreach \x in {0,7,14,21}{\fill[white] (\x,0) circle (4.2pt); \draw[accent,line width=1.4pt] (\x,0) circle (4.2pt);}
+  \foreach \x/\d in {0/21 days before,7/14 days before,14/7 days before,21/Deadline}
+    \node[font=\sffamily\bfseries\footnotesize,text depth=0.25ex,above=6pt] at (\x,0) {\d};
+  \foreach \x/\t in {0/{Register paper,\\request reviewers},7/{Full draft\\goes to reviewers},14/{Reviews due},21/{Submit}}
+    \node[align=center,below=6pt] at (\x,0) {\t};
+  \node[text depth=0.25ex,above=4pt,color=muted] at (10.5,0) {review};
+  \node[text depth=0.25ex,above=4pt,color=muted] at (17.5,0) {revise};
+\end{tikzpicture}\par}
+\vspace{11pt}
+
+\begin{itemize}
+  \item \textbf{Find reviewers.} \product{} suggests people across VinUni by topic and current review load, never co-authors.
+  \item \textbf{Ask for two reviews, give two reviews.} This keeps the work fair. The lab lead can adjust it for new students.
+  \item \textbf{Review in the venue's own format.} The review form follows the target conference or journal, so authors see their paper as its reviewers will.
+  \item \textbf{Comment on the PDF.} Reviewers highlight text and leave comments directly on the page.
+  \item \textbf{Stay on time.} Emails go out for new requests and before due dates. The lab lead hears about late reviews.
+\end{itemize}
+
+\section{Built for every research group at VinUni}
+Get reviews from your own group, another lab, or an expert in a different college. Each new member adds another possible reviewer for everyone else. Authors stay in control of unpublished work: they choose who can open each draft, and every access is logged.
+
+\section{A team of five with two coding agents}
+We build \product{} with \textbf{Claude Code} and \textbf{Codex}.\par
+\vspace{8pt}
+{\sffamily\footnotesize\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.15}%
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllll@{}}
+\textbf{Nguyen Ha Lan} & \textbf{Do Huu Huy Hoang} & \textbf{Ngo Duy Hieu} & \textbf{Nguyen Thi Anh} & \textbf{Do Nhu Trong}\\
+\color{muted}Product lead & \color{muted}Architect & \color{muted}Backend lead & \color{muted}Test lead & \color{muted}DevOps and AI lead\\
+\end{tabular*}\par}
+
+\vfill
+{\color{muted}\hrule height 0.4pt}\vspace{4pt}
+{\sffamily\fontsize{8}{10}\selectfont\color{muted}
+\textsuperscript{1}\,Johnson et al., UCSF internal pre-submission review program, \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC7001618}{pmc.ncbi.nlm.nih.gov/articles/PMC7001618}.\enspace
+\textsuperscript{2}\,MIT CTL SCALE peer review portal, \href{https://scale-peer-review.mit.edu/index.php/ctl}{scale-peer-review.mit.edu}.\par}
+
+\end{document}

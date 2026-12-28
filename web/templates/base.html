@@ -1,0 +1,81 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}VinReview{% endblock %} | VinReview</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/noto-sans/noto-sans.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  {% block css %}{% endblock %}
+  <script type="module" src="{% static 'js/base.js' %}"></script>
+  {% block js %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="navbar">
+  <div class="container">
+    <a class="brand" href="{% url 'home' %}">VinReview</a>
+    {% with route=request.resolver_match.url_name %}
+    {% if user.is_authenticated %}
+    <form class="nav-search" action="{% url 'search' %}" role="search">
+      <input type="search" name="q" value="{% if route == 'search' %}{{ request.GET.q }}{% endif %}" placeholder="Search venues, papers, people…" aria-label="Search venues, papers and people">
+      <button type="submit" aria-label="Search">{% icon "search" %}</button>
+    </form>
+    <nav aria-label="Main">
+      <a href="{% url 'notifications' %}"{% if route == "notifications" %} aria-current="page"{% endif %}>Notifications{% if has_unread %} <span class="unread-dot" role="img" aria-label="unread"></span>{% endif %}</a>
+      <a href="{% url 'activity' %}"{% if route == "activity" %} aria-current="page"{% endif %}>Activity</a>
+      <a href="{% url 'tasks' %}"{% if route == "tasks" %} aria-current="page"{% endif %}>Tasks</a>
+      <details class="menu nav-menu">
+        <summary>{{ user }}</summary>
+        <div class="menu-items">
+          <a href="{% url 'profile' %}">Profile</a>
+          <a href="{% url 'security' %}">Security settings</a>
+          {% if user.led_labs.exists %}<a href="{% url 'lab' %}">Lab console</a>{% endif %}
+          {% if user.is_admin %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Logout</button></form>
+        </div>
+      </details>
+    </nav>
+    {% else %}
+    <nav aria-label="Main"><a href="{% url 'login' %}"{% if route == "login" %} aria-current="page"{% endif %}>Login</a></nav>
+    {% endif %}
+    {% endwith %}
+  </div>
+</header>
+{% block strip %}{% endblock %}
+{% block banner %}{% endblock %}
+<main id="content" class="container">
+  {% for message in messages %}
+  <p class="alert alert-{{ message.level_tag }}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer>
+  <div class="footer-links">
+    <div class="container">
+      <ul>
+        <li><a href="{% url 'venues' %}">All Venues</a></li>
+        <li><a href="{% url 'paper_new' %}">Submit for Another Venue</a></li>
+      </ul>
+      <ul>
+        <li><a href="{% url 'tasks' %}">Tasks</a></li>
+        <li><a href="{% url 'activity' %}">Activity</a></li>
+      </ul>
+      <ul>
+        <li><a href="{% url 'notifications' %}">Notifications</a></li>
+        <li><a href="{% url 'profile' %}">Profile</a></li>
+      </ul>
+      <ul>
+        <li><a href="{% url 'security' %}">Security Settings</a></li>
+        {% if contact_email %}<li><a href="mailto:{{ contact_email }}">Contact</a></li>{% endif %}
+      </ul>
+    </div>
+  </div>
+  <div class="footer-note">
+    <div class="container">VinReview is internal review at VinUni before you submit. It never submits a paper to a conference or journal.</div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,112 @@
+/* Styles for templates/papers. Shared components are in base.css. */
+
+/* Paper header */
+.paper-title { display: flex; justify-content: space-between; gap: 20px; }
+.paper-title h1 { overflow-wrap: anywhere; }
+.paper-pdf { flex: none; display: flex; flex-direction: column; align-items: center; font-weight: 700; font-size: 12px; }
+.paper-pdf .icon { width: 32px; height: 32px; }
+.paper-authors { color: var(--navy); font-size: 18px; font-style: italic; }
+.paper-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.paper-edit { flex: none; }
+.menu-left { left: 0; right: auto; }
+.timeline { display: flex; list-style: none; margin: 14px 0; padding: 0; }
+.timeline li { flex: 1; position: relative; padding-top: 20px; font-size: 13px; }
+.timeline li::before { content: ""; position: absolute; top: 0; left: 0; z-index: 1; width: 14px; height: 14px; border: 2px solid var(--link); border-radius: 50%; background: var(--page); }
+.timeline li::after { content: ""; position: absolute; top: 6px; left: 14px; right: 0; height: 2px; background: var(--line); }
+.timeline li:last-child { flex: none; }
+.timeline li:last-child::after { display: none; }
+.timeline .is-done::before { background: var(--link); }
+.timeline .is-done::after { background: var(--link); }
+.timeline .is-current::before { border-color: var(--bar); box-shadow: inset 0 0 0 2px var(--page); background: var(--bar); }
+.timeline span:not(.visually-hidden) { display: block; color: var(--muted); }
+
+/* Dialogs opened with popovertarget */
+.dialog { width: min(480px, calc(100vw - 30px)); max-height: 90vh; margin: auto; padding: 20px; border: 1px solid #d8d3c6; border-radius: var(--radius); background: var(--page); color: var(--text); box-shadow: 0 6px 24px rgb(0 0 0 / 25%); }
+.dialog::backdrop { background: rgb(0 0 0 / 35%); }
+
+/* Discussion */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; padding: 8px; background: var(--note); border: 1px solid #eeeeee; }
+.filters select { width: auto; flex: 0 1 190px; }
+.filters input[type="search"] { flex: 1 1 180px; min-width: 0; min-height: 34px; padding: 6px 12px; border: 2px solid #4f7f92; background: var(--input); font: inherit; }
+.filters output { margin-left: auto; font-style: italic; color: var(--muted); }
+.levels { display: flex; }
+.levels button { width: 38px; height: 34px; border: 2px solid #4f7f92; margin-left: -2px; background: #ffffff; color: var(--link); font: inherit; font-weight: 700; cursor: pointer; }
+.levels button[aria-pressed="true"] { background: var(--link); color: #ffffff; }
+.thread { margin-bottom: 24px; }
+.thread > .note { margin-bottom: 8px; scroll-margin-top: 12px; }
+.thread > .note:target { border-color: var(--link); }
+.thread > .reply { margin-left: calc(var(--depth) * 28px); background: var(--page); }
+.depth-1 { --depth: 1; } .depth-2 { --depth: 2; } .depth-3 { --depth: 3; } .depth-4 { --depth: 4; } .depth-5 { --depth: 5; }
+.note .facts > div { margin: 4px 0; }
+.signed { margin-bottom: 8px; color: var(--muted); }
+.signed .dialog { color: var(--text); }
+.pdf-comments li { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #f0d878; }
+q { font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
+.reply-form { text-align: right; }
+.reply-form > summary { list-style: none; }
+.reply-form > summary::-webkit-details-marker { display: none; }
+.reply-form > form { margin-top: 8px; text-align: left; }
+.reply-form .field { max-width: none; margin-bottom: 8px; }
+[data-level="title"] .note > :not(h3, h4), [data-level="short"] .reply-form { display: none; }
+[data-level="short"] .note-body { max-height: 4.3em; overflow: hidden; mask-image: linear-gradient(#000000 50%, transparent); }
+
+/* People, consoles, lab, profile */
+.access { display: flex; gap: 10px; }
+.table h4 { margin-bottom: 6px; }
+.table p { margin-bottom: 6px; }
+.table details > summary { color: var(--link); cursor: pointer; }
+.console { border: 1px solid var(--line); border-top: 0; }
+.console .table { margin: 0; border: 0; }
+.console .table td:first-child { width: 50px; }
+.console .table td:nth-child(2) { width: 42%; }
+.console > .card, .console > .muted { margin: 8px; }
+.console > .muted { padding: 8px 0; }
+.count { color: var(--bar); }
+.scores { margin-bottom: 8px; font-size: 13px; }
+.days { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; }
+.days label { color: var(--bar); font-weight: 700; }
+.days label span { display: block; color: var(--text); font-weight: 400; }
+input[type="number"] { width: 76px; }
+.links a { margin-right: 32px; font-weight: 700; }
+.subtitle { color: var(--muted); font-size: 21px; }
+.profile-papers { padding-left: 15px; border-left: 1px solid var(--line); }
+
+/* PDF viewer and review form */
+main:has(.review-page) { max-width: 1700px; }
+.review-page h1 { font-size: 24px; }
+.review-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr); gap: 20px; align-items: start; }
+.is-reading .review-columns { grid-template-columns: minmax(0, 1fr); }
+.pdf-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; background: var(--sand); border: 1px solid #d8d3c6; }
+.pdf-toolbar select { width: auto; }
+.pdf-toolbar input[type="number"] { width: 66px; }
+.pdf-download { margin-left: auto; }
+.pdf-frame { position: relative; height: calc(100vh - 150px); min-height: 420px; border: 1px solid #d8d3c6; border-top: 0; background: #d6d5d1; }
+.pdf-scroll { position: absolute; inset: 0; overflow: auto; }
+/* PDF.js sizes pages without their border, which base.css would include. Its loading image is not vendored. */
+.pdfViewer, .pdfViewer * { box-sizing: content-box; }
+.pdfViewer .page.loadingIcon::after { background: none; }
+.pdf-status { position: absolute; inset: 40% 20px auto; text-align: center; }
+.highlight-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: multiply; }
+.highlight-box { position: absolute; background: #ffe68a; }
+.highlight-box.is-active { background: #ffc14d; }
+.highlight-box.is-pending { background: #b9dcf0; }
+.highlight-popup { position: absolute; z-index: 5; width: min(300px, calc(100% - 16px)); padding: 10px; border: 1px solid #d8d3c6; border-radius: var(--radius); background: var(--page); box-shadow: 0 4px 14px rgb(0 0 0 / 25%); }
+.highlight-popup label { color: var(--bar); font-weight: 700; }
+.highlight-popup textarea { margin: 4px 0 6px; }
+.highlight-popup .field-error { margin: 0 0 6px; }
+.highlight-popup .field-error:empty { display: none; }
+.review-side { position: sticky; top: 0; max-height: 100vh; overflow: auto; }
+.review-side > .tabs { margin-top: 0; }
+.review-side .input-row { align-items: center; }
+.comment { margin-bottom: 8px; padding: 8px; background: var(--note); border-left: 3px solid #f0d878; }
+.comment.is-active { border-left-color: var(--bar); }
+.comment .meta { justify-content: flex-start; }
+.sign .help { margin-top: 8px; }
+
+@media (max-width: 992px) {
+  .review-columns { grid-template-columns: minmax(0, 1fr); }
+  .review-side { position: static; max-height: none; }
+  .pdf-frame { height: 70vh; }
+  .thread > .reply { margin-left: calc(var(--depth) * 10px); }
+  .profile-papers { padding-left: 0; border-left: 0; }
+}
