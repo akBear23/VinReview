@@ -4,6 +4,68 @@ VinReview gets a paper reviewed by colleagues at VinUni before its authors submi
 It never submits anything to a conference. The design is in [docs/PLAN.md](docs/PLAN.md) (Vietnamese)
 and the product pitch in [docs/VinReview-pitch.tex](docs/VinReview-pitch.tex).
 
+## Features
+
+Every picture below shows made-up demo data from `seed_demo`.
+
+### Pick a venue
+
+Deadlines come from [ccfddl](https://github.com/ccfddl/ccf-deadlines) and OpenReview. A venue that is missing can be added with its
+deadline. The internal schedule (draft, reviews, submission) is counted back from that date.
+
+![List of venues open for submissions, with their deadlines](docs/screenshots/venues.png)
+
+### Invite reviewers
+
+Authors invite reviewers and read-only viewers. Suggestions are people who list the same topics, with the number
+of papers they are reviewing now.
+
+![Invite page with one suggested reviewer and a search box](docs/screenshots/invite.png)
+
+Each draft version has its own list of who can open it.
+
+![People tab: invitations, access per draft version, and upload of a new version](docs/screenshots/people.png)
+
+### Review the PDF
+
+A reviewer selects text to highlight and comment on it, fills in the form beside the draft, and signs with their
+name or stays anonymous. The form states the limits of that anonymity.
+
+![A reviewer highlights a sentence, fills in the review form and submits it](docs/screenshots/review.gif)
+
+![A highlighted sentence in the draft beside the review form](docs/screenshots/draft-highlight.png)
+
+### Read and reply
+
+Authors see the reviews and the comments on the PDF, and reply under each review.
+
+![An author opens the paper, reads the reviews and posts a reply](docs/screenshots/reply.gif)
+
+### Follow your work
+
+The author console shows how many reviews are in and what to do next.
+
+![Author console with review scores and the next step](docs/screenshots/author-console.png)
+
+Reviewers have their own console.
+
+![Reviewer console with a submitted review](docs/screenshots/reviewer-console.png)
+
+Tasks lists what is due, per venue. VinReview also emails reminders.
+
+![Task list with due dates and completed tasks](docs/screenshots/tasks.png)
+
+### See who opened the draft
+
+![Access log listing who opened which draft version and when](docs/screenshots/access-log.png)
+
+### Run a lab
+
+A lab lead sets the schedule for new papers and how many reviews each member gives per paper, and sees who is
+late.
+
+![Lab console with schedule settings, review quotas and the lab's papers](docs/screenshots/lab.png)
+
 ## Run it on your machine
 
 You need [uv](https://docs.astral.sh/uv/). `scripts/dev` runs a command in the project's environment,
